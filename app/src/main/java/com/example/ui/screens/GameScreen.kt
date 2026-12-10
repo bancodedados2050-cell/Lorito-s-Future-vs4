@@ -247,8 +247,8 @@ fun GameScreen(
                         val scale = if (isPortrait) w / 760f else h / VIRTUAL_H
                         val virtualW = w / scale
                         val virtualH = h / scale
-                        val topPx = with(density) { (if (isPortrait) 156.dp else 96.dp).toPx() }
-                        val botPx = with(density) { (if (isPortrait) 168.dp else 132.dp).toPx() }
+                        val topPx = with(density) { (if (isPortrait) 172.dp else 102.dp).toPx() }
+                        val botPx = with(density) { (if (isPortrait) 172.dp else 132.dp).toPx() }
                         arenaScale = scale
                         sim.updateViewport(
                             width = virtualW,
@@ -283,20 +283,27 @@ fun GameScreen(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 // Hull + Shield + Missiles card
                 HoloPanel(
                     cornerRadius = 12.dp,
-                    modifier = Modifier.width(190.dp),
+                    modifier = Modifier.weight(1f),
                 ) {
                     Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(ship.name, color = TextWhite, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(
+                                text = ship.name,
+                                color = TextWhite,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f),
+                            )
                             Text(
                                 "${hud.hp}/${hud.maxHp}",
                                 color = CyanPrimary,
@@ -336,51 +343,24 @@ fun GameScreen(
                                 },
                                 color = SlateMuted,
                                 fontSize = 10.sp,
+                                maxLines = 1,
                             )
                             Text(
                                 "Mís: ${hud.missiles}/${hud.maxMissiles}",
                                 color = AmberStar,
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 10.sp,
+                                maxLines = 1,
                             )
                         }
                     }
                 }
 
-                // Score + AutoFire + Sound + Pause
+                // AutoFire + Sound + Pause
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    HoloPanel(cornerRadius = 12.dp) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text("Pts", color = SlateMuted, fontSize = 9.sp)
-                                Text(
-                                    hud.score.toString(),
-                                    color = TextWhite,
-                                    fontFamily = JetBrainsMonoFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp,
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text("En.", color = SlateMuted, fontSize = 9.sp)
-                                Text(
-                                    "+${hud.energyCollected}",
-                                    color = CyanPrimary,
-                                    fontFamily = JetBrainsMonoFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp,
-                                )
-                            }
-                        }
-                    }
-
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
@@ -406,6 +386,7 @@ fun GameScreen(
                             color = if (autoFire) CyanPrimary else SlateLight,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
+                            maxLines = 1,
                         )
                     }
 
@@ -445,51 +426,96 @@ fun GameScreen(
                 }
             }
 
-            // Boss HP Bar or Wave Indicator
-            if (hud.bossName != null) {
-                HoloPanel(
-                    borderColor = RedBoss.copy(alpha = 0.55f),
-                    cornerRadius = 10.dp,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(hud.bossName!!, fontFamily = OrbitronFontFamily, color = RedBoss, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            Text("${hud.bossHp}/${hud.bossMaxHp}", color = SlateLight, fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp)
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        val bossPct = (hud.bossHp.toFloat() / maxOf(1, hud.bossMaxHp)).coerceIn(0f, 1f)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(7.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(Color(0xFF0F172A))
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(bossPct)
-                                    .fillMaxHeight()
-                                    .background(RedBoss)
-                            )
-                        }
+            // Score + Wave Strip / Boss HP Bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HoloPanel(cornerRadius = 10.dp) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Pts ${hud.score}",
+                            color = TextWhite,
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "+${hud.energyCollected} En",
+                            color = CyanPrimary,
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                        )
                     }
                 }
-            } else {
-                HoloPanel(
-                    cornerRadius = 10.dp,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                ) {
-                    Text(
-                        text = "${mission.title} · Onda ${hud.wave}/${hud.totalWaves}",
-                        color = CyanPrimary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
-                    )
+
+                if (hud.bossName != null) {
+                    HoloPanel(
+                        borderColor = RedBoss.copy(alpha = 0.55f),
+                        cornerRadius = 10.dp,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    hud.bossName!!,
+                                    fontFamily = OrbitronFontFamily,
+                                    color = RedBoss,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                    "${hud.bossHp}/${hud.bossMaxHp}",
+                                    color = SlateLight,
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 10.sp,
+                                )
+                            }
+                            Spacer(Modifier.height(3.dp))
+                            val bossPct = (hud.bossHp.toFloat() / maxOf(1, hud.bossMaxHp)).coerceIn(0f, 1f)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(Color(0xFF0F172A))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(bossPct)
+                                        .fillMaxHeight()
+                                        .background(RedBoss)
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    HoloPanel(
+                        cornerRadius = 10.dp,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            text = "${mission.title} · Onda ${hud.wave}/${hud.totalWaves}",
+                            color = CyanPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        )
+                    }
                 }
             }
         }
@@ -521,20 +547,21 @@ fun GameScreen(
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom,
         ) {
             // Left Virtual Joystick
             Box(
                 modifier = Modifier
-                    .size(112.dp)
+                    .size(104.dp)
                     .clip(CircleShape)
                     .background(Color(0x8C020617))
                     .border(1.5.dp, CyanPrimary.copy(alpha = 0.45f), CircleShape)
                     .testTag("game_virtual_joystick")
                     .pointerInput(sim) {
-                        val maxDistPx = 42.dp.toPx()
+                        val maxDistPx = 38.dp.toPx()
+                        val knobTravelPx = 28.dp.toPx()
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             val cx = size.width / 2f
@@ -550,8 +577,8 @@ fun GameScreen(
                                 val ny = if (dist > 4f) (sin(ang) * clamped) / maxDistPx else 0f
                                 sim.joyDx = nx
                                 sim.joyDy = ny
-                                joyOffsetX = nx * 32f
-                                joyOffsetY = ny * 32f
+                                joyOffsetX = nx * knobTravelPx
+                                joyOffsetY = ny * knobTravelPx
                             }
 
                             try {
@@ -578,14 +605,14 @@ fun GameScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .border(1.dp, CyanPrimary.copy(alpha = 0.25f), CircleShape)
                 )
                 Box(
                     modifier = Modifier
                         .offset { IntOffset(joyOffsetX.roundToInt(), joyOffsetY.roundToInt()) }
-                        .size(44.dp)
+                        .size(42.dp)
                         .clip(CircleShape)
                         .background(CyanPrimary.copy(alpha = 0.35f))
                         .border(2.dp, CyanPrimary, CircleShape)
@@ -593,10 +620,8 @@ fun GameScreen(
             }
 
             // Right Combat Action Cluster
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
+            val shieldReady = hud.shieldCooldown <= 0f && !hud.shieldActive
+            val flipButton: @Composable () -> Unit = {
                 ActionPadButton(
                     label = if (hud.facing == 1) "Frente" else "Trás",
                     icon = Icons.AutoMirrored.Filled.CompareArrows,
@@ -605,8 +630,8 @@ fun GameScreen(
                     tag = "game_flip_button",
                     onPress = { sim.flipQueued = true },
                 )
-
-                val shieldReady = hud.shieldCooldown <= 0f && !hud.shieldActive
+            }
+            val shieldButton: @Composable () -> Unit = {
                 ActionPadButton(
                     label = when {
                         hud.shieldActive -> "${hud.shieldTimer}s"
@@ -623,7 +648,8 @@ fun GameScreen(
                     tag = "game_shield_button",
                     onPress = { if (shieldReady) sim.shieldQueued = true },
                 )
-
+            }
+            val missileButton: @Composable () -> Unit = {
                 ActionPadButton(
                     label = "Mís (${hud.missiles})",
                     icon = Icons.Filled.GpsFixed,
@@ -632,34 +658,55 @@ fun GameScreen(
                     tag = "game_missile_button",
                     onPress = { if (hud.missiles > 0) sim.missileQueued = true },
                 )
+            }
 
-                if (!autoFire) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 62.dp, height = 62.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(CyanPrimary.copy(alpha = 0.32f))
-                            .border(1.5.dp, CyanPrimary, RoundedCornerShape(16.dp))
-                            .testTag("game_manual_fire_button")
-                            .pointerInput(sim) {
-                                awaitEachGesture {
-                                    awaitFirstDown(requireUnconsumed = false)
-                                    sim.fireHeld = true
-                                    try {
-                                        do {
-                                            val event = awaitPointerEvent()
-                                            if (event.changes.none { it.pressed }) break
-                                        } while (true)
-                                    } finally {
-                                        sim.fireHeld = false
+            if (autoFire) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    flipButton()
+                    shieldButton()
+                    missileButton()
+                }
+            } else {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        flipButton()
+                        shieldButton()
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        missileButton()
+                        Box(
+                            modifier = Modifier
+                                .size(width = 54.dp, height = 54.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(CyanPrimary.copy(alpha = 0.32f))
+                                .border(1.5.dp, CyanPrimary, RoundedCornerShape(14.dp))
+                                .testTag("game_manual_fire_button")
+                                .pointerInput(sim) {
+                                    awaitEachGesture {
+                                        awaitFirstDown(requireUnconsumed = false)
+                                        sim.fireHeld = true
+                                        try {
+                                            do {
+                                                val event = awaitPointerEvent()
+                                                if (event.changes.none { it.pressed }) break
+                                            } while (true)
+                                        } finally {
+                                            sim.fireHeld = false
+                                        }
                                     }
-                                }
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Filled.Bolt, null, tint = TextWhite, modifier = Modifier.size(20.dp))
-                            Text("Laser", color = TextWhite, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Filled.Bolt, null, tint = TextWhite, modifier = Modifier.size(18.dp))
+                                Text("Laser", color = TextWhite, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -779,7 +826,7 @@ private fun ActionPadButton(
     val currentOnPress by rememberUpdatedState(onPress)
     Box(
         modifier = Modifier
-            .size(width = 58.dp, height = 58.dp)
+            .size(width = 54.dp, height = 54.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(bgColor)
             .border(1.2.dp, borderColor, RoundedCornerShape(14.dp))

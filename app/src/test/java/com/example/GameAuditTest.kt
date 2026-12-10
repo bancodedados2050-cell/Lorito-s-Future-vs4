@@ -169,7 +169,7 @@ class GameAuditTest {
     }
 
     @Test
-    fun `dodging backward does not accidentally flip facing and explicit flip toggles cleanly`() {
+    fun `moving joystick left turns ship backward to shoot enemies behind and right turns forward`() {
         val sound = SoundEngine().apply { enabled = false }
         val sim = GameSimulation(
             mission = GameData.MISSIONS.first(),
@@ -184,13 +184,27 @@ class GameAuditTest {
         sim.updateViewport(760f, 1520f, 220f, 1280f)
         sim.playerX = 400f
 
-        // Retreat left with joystick
+        // Pull joystick left -> faces backward (-1) and fires bullets toward left (vx < 0)
         sim.joyDx = -1f
         sim.step(0.1f, paused = false)
         assertTrue(sim.playerX < 400f)
-        assertEquals(1, sim.playerFacing)
+        assertEquals(-1, sim.playerFacing)
+        assertTrue(sim.bullets.any { it.fromPlayer && it.vx < 0f })
 
-        // Explicit flip button toggles facing
+        // Release joystick -> keeps facing backward while hovering
+        sim.joyDx = 0f
+        sim.step(0.05f, paused = false)
+        assertEquals(-1, sim.playerFacing)
+
+        // Push joystick right -> faces forward (+1) and fires bullets toward right (vx > 0)
+        sim.bullets.clear()
+        sim.joyDx = 1f
+        sim.step(0.25f, paused = false)
+        assertEquals(1, sim.playerFacing)
+        assertTrue(sim.bullets.any { it.fromPlayer && it.vx > 0f })
+
+        // Explicit flip button also toggles facing immediately
+        sim.joyDx = 0f
         sim.flipQueued = true
         sim.step(0.05f, paused = false)
         assertEquals(-1, sim.playerFacing)

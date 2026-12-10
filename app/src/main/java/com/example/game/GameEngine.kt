@@ -168,6 +168,7 @@ class GameSimulation(
     var playerTilt = 0f
     var playerFacing = 1
     var visualFacing = 1f
+    private var prevMoveDir = 0
     val playerRadius = 22f
     var playerHp = stats.maxHp
     private var fireTimerMs = 0f
@@ -312,6 +313,17 @@ class GameSimulation(
             moveX /= mag
             moveY /= mag
         }
+
+        val moveDir = when {
+            moveX < -0.25f -> -1
+            moveX > 0.25f -> 1
+            else -> 0
+        }
+        if (moveDir != 0 && moveDir != prevMoveDir && playerFacing != moveDir) {
+            playerFacing = moveDir
+            spawnExplosion(playerX, playerY, Color(0xFF38BDF8), 5, 0.4f)
+        }
+        prevMoveDir = moveDir
 
         if (flipQueued) {
             flipQueued = false
