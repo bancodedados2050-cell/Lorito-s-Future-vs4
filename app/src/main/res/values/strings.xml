@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lorito\'s Future</string>
+    <string name="title_tagline">Combate Espacial Tático · 7 Cenários · Chefes de Setor</string>
+    <string name="title_description">Pilote caças interceptadores através de nebulosas azuis, órbitas vulcânicas, fendas dimensionais, metrópoles espaciais, geleiras subzero, dunas desérticas e a secreta Área 51.</string>
+    <string name="cta_play_now">Jogar Agora</string>
+    <string name="cta_main_menu">Menu Principal</string>
+    <string name="cta_launch_mission">Iniciar Missão</string>
+    <string name="cta_account">Entrar / Pedidos</string>
+    <string name="cta_admin">Área Administrativa</string>
+    <string name="label_energy">Energia</string>
+    <string name="label_highscore">Recorde</string>
+    <string name="label_missions">Missões</string>
+    <string name="sound_on">Som Ativo</string>
+    <string name="sound_off">Mudo</string>
+    <string name="nav_worlds">Mundos</string>
+    <string name="nav_missions">Missões</string>
+    <string name="nav_ships">Naves</string>
+    <string name="nav_hangar">Hangar</string>
+    <string name="pause_title">Missão Pausada</string>
+    <string name="pause_resume">Retomar Combate</string>
+    <string name="pause_back_phase_one">Voltar para a 1ª Fase</string>
+    <string name="pause_reset">Resetar Jogo (1ª Fase)</string>
+    <string name="pause_back_menu">Voltar ao Menu</string>
+    <string name="firebase_sync_notice_title">Sincronização em Nuvem Firebase</string>
+    <string name="firebase_sync_notice_body">Esta versão está rodando localmente no Android com salvamento no dispositivo. Para ativar login Google, validação automática de comprovantes Pix no Firestore e o Painel Administrativo em nuvem, aceite a configuração do Firebase no AI Studio.</string>
+</resources>
