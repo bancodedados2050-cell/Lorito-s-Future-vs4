@@ -60,6 +60,13 @@ enum class MissionType {
     BOSS,
 }
 
+@Serializable
+enum class ControlScheme(val shortLabel: String, val title: String, val description: String) {
+    DPAD("Setas", "Setas Táteis (D-Pad)", "Botões ◀ ▲ ▼ ▶ na esquerda: toque ◀ para virar a nave de costas e atirar para trás."),
+    JOYSTICK("Analógico", "Analógico 360°", "Alavanca redonda livre para movimentar e girar em qualquer direção."),
+    TOUCH_DRAG("Toque Livre", "Toque Livre (Flutuante)", "Deslize em qualquer ponto da área esquerda para mover e virar para trás."),
+}
+
 enum class WorldAccessMode {
     PROGRESSION,
     PAID,
@@ -179,6 +186,7 @@ data class PlayerSaveData(
     val completedMissions: Map<String, CompletedMissionRecord> = emptyMap(),
     val soundEnabled: Boolean = true,
     val autoFire: Boolean = true,
+    val controlScheme: ControlScheme = ControlScheme.DPAD,
 )
 
 data class EffectiveShipStats(

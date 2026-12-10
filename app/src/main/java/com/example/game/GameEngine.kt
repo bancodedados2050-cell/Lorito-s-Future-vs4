@@ -148,14 +148,22 @@ class GameSimulation(
                 m.y *= sy
             }
             playerX = (playerX * sx).coerceIn(38f, arenaW - 44f)
-            playerY = (playerY * sy).coerceIn(safeTopY, safeBottomY)
+            playerY = if (elapsedTotal == 0f) {
+                (safeTopY + safeBottomY) / 2f
+            } else {
+                (playerY * sy).coerceIn(safeTopY, safeBottomY)
+            }
             boss?.let { b ->
                 b.targetX = max(width * 0.65f, width - 150f)
                 if (b.x <= prevW) b.x = min(b.x * sx, b.targetX)
                 b.y = b.y.coerceIn(safeTopY + 50f, safeBottomY - 50f)
             }
         } else {
-            playerY = playerY.coerceIn(safeTopY, safeBottomY)
+            playerY = if (elapsedTotal == 0f) {
+                (safeTopY + safeBottomY) / 2f
+            } else {
+                playerY.coerceIn(safeTopY, safeBottomY)
+            }
         }
     }
 

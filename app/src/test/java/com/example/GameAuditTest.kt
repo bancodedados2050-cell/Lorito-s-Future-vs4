@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.audio.SoundEngine
+import com.example.data.ControlScheme
 import com.example.data.GameData
 import com.example.data.GameRules
 import com.example.data.MissionResult
@@ -208,5 +209,12 @@ class GameAuditTest {
         sim.flipQueued = true
         sim.step(0.05f, paused = false)
         assertEquals(-1, sim.playerFacing)
+    }
+
+    @Test
+    fun `control scheme defaults to tactical dpad and exposes three mobile formats`() {
+        val initial = PlayerSaveData()
+        assertEquals(ControlScheme.DPAD, initial.controlScheme)
+        assertEquals(listOf(ControlScheme.DPAD, ControlScheme.JOYSTICK, ControlScheme.TOUCH_DRAG), ControlScheme.entries)
     }
 }

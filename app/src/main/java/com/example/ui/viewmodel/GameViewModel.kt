@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.example.audio.SoundEngine
 import com.example.data.CompletedMissionRecord
+import com.example.data.ControlScheme
 import com.example.data.GameData
 import com.example.data.GameRules
 import com.example.data.GameScreen
@@ -57,6 +58,9 @@ class GameViewModel(
     private val _adminModalOpen = MutableStateFlow(false)
     val adminModalOpen: StateFlow<Boolean> = _adminModalOpen.asStateFlow()
 
+    private val _controlModalOpen = MutableStateFlow(false)
+    val controlModalOpen: StateFlow<Boolean> = _controlModalOpen.asStateFlow()
+
     init {
         soundEngine.enabled = _save.value.soundEnabled
         ShipSpriteCache.ensureLoaded(application)
@@ -102,6 +106,10 @@ class GameViewModel(
 
     fun toggleAutoFire(next: Boolean) {
         updateSave { it.copy(autoFire = next) }
+    }
+
+    fun setControlScheme(scheme: ControlScheme) {
+        updateSave { it.copy(controlScheme = scheme) }
     }
 
     fun selectShip(shipId: ShipId) {
@@ -243,6 +251,10 @@ class GameViewModel(
 
     fun setAdminModalOpen(open: Boolean) {
         _adminModalOpen.value = open
+    }
+
+    fun setControlModalOpen(open: Boolean) {
+        _controlModalOpen.value = open
     }
 
     override fun onCleared() {

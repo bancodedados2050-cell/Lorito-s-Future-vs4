@@ -8,6 +8,8 @@ import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -54,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.net.toUri
 import com.example.R
+import com.example.data.ControlScheme
 import com.example.data.GameData
 import com.example.data.OfficialFinancialConfig
 import com.example.data.PlayerSaveData
@@ -342,3 +346,115 @@ fun AdminPanelNoticeDialog(onClose: () -> Unit) {
         }
     }
 }
+
+@Composable
+fun ControlSchemeDialog(
+    current: ControlScheme,
+    onSelect: (ControlScheme) -> Unit,
+    onClose: () -> Unit,
+) {
+    Dialog(onDismissRequest = onClose) {
+        HoloPanel(cornerRadius = 18.dp, modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.SportsEsports,
+                            contentDescription = null,
+                            tint = CyanPrimary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Column {
+                            Text("Controles de Voo", style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                "Escolha como movimentar e virar a nave",
+                                color = SlateLight,
+                                fontSize = 11.sp,
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.minimumInteractiveComponentSize().testTag("control_modal_close_button"),
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Fechar", tint = SlateLight)
+                    }
+                }
+
+                ControlScheme.entries.forEach { scheme ->
+                    val selected = scheme == current
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) CyanPrimary.copy(alpha = 0.16f) else Color(0xFF0F172A))
+                            .border(
+                                width = if (selected) 1.5.dp else 1.dp,
+                                color = if (selected) CyanPrimary else SlateBorder,
+                                shape = RoundedCornerShape(12.dp),
+                            )
+                            .minimumInteractiveComponentSize()
+                            .testTag("control_option_${scheme.name.lowercase()}")
+                            .clickable {
+                                onSelect(scheme)
+                                onClose()
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = scheme.title,
+                                color = if (selected) CyanPrimary else TextWhite,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                            )
+                            Text(
+                                text = scheme.description,
+                                color = SlateLight,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                            )
+                        }
+                        if (selected) {
+                            Spacer(Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = "Selecionado",
+                                tint = CyanPrimary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = onClose,
+                    colors = ButtonDefaults.buttonColors(containerColor = CyanButton, contentColor = SpaceBg),
+                    modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+                ) {
+                    Text("Confirmar", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+

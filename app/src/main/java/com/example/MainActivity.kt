@@ -26,6 +26,7 @@ import com.example.data.GameScreen as ScreenRoute
 import com.example.ui.components.CommandStrip
 import com.example.ui.components.TopBar
 import com.example.ui.dialogs.AdminPanelNoticeDialog
+import com.example.ui.dialogs.ControlSchemeDialog
 import com.example.ui.dialogs.CustomerAccountDialog
 import com.example.ui.dialogs.PixCheckoutDialog
 import com.example.ui.screens.GameScreen
@@ -65,6 +66,7 @@ fun LoritosFutureApp(
     val pixModalWorld by vm.pixModalWorld.collectAsState()
     val accountOpen by vm.accountModalOpen.collectAsState()
     val adminOpen by vm.adminModalOpen.collectAsState()
+    val controlOpen by vm.controlModalOpen.collectAsState()
 
     BackHandler(enabled = screen != ScreenRoute.TITLE && screen != ScreenRoute.GAME) {
         vm.handleBackPress()
@@ -106,9 +108,11 @@ fun LoritosFutureApp(
                 highScore = save.highScore,
                 soundEnabled = save.soundEnabled,
                 autoFireInitial = save.autoFire,
+                controlScheme = save.controlScheme,
                 soundEngine = vm.soundEngine,
                 onToggleSound = vm::toggleSound,
                 onToggleAutoFire = vm::toggleAutoFire,
+                onChangeControlScheme = vm::setControlScheme,
                 onFinishMission = vm::finishMission,
                 onAbortMission = { vm.navigate(ScreenRoute.MENU) },
                 onGoPhaseOne = vm::goToPhaseOne,
@@ -183,6 +187,10 @@ fun LoritosFutureApp(
                         onOpenAccount = {
                             vm.soundEngine.playClick()
                             vm.setAccountModalOpen(true)
+                        },
+                        onOpenControls = {
+                            vm.soundEngine.playClick()
+                            vm.setControlModalOpen(true)
                         },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
@@ -281,6 +289,17 @@ fun LoritosFutureApp(
     if (adminOpen) {
         AdminPanelNoticeDialog(
             onClose = { vm.setAdminModalOpen(false) },
+        )
+    }
+
+    if (controlOpen) {
+        ControlSchemeDialog(
+            current = save.controlScheme,
+            onSelect = { scheme ->
+                vm.soundEngine.playClick()
+                vm.setControlScheme(scheme)
+            },
+            onClose = { vm.setControlModalOpen(false) },
         )
     }
 }
